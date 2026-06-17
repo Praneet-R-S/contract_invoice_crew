@@ -1,0 +1,71 @@
+structuredocument:
+  description: >
+    Read the raw contract or service agreement text and convert it into a structured JSON
+    with metadata, sections, clauses, and extracted requirements.
+  agent: document_structuring_requirements_extractor
+  expected_output: >
+    A single JSON object containing doc_type, metadata, sections, and extracted_requirements.
+  inputs:
+    - document
+
+
+contract_risk_analysis:
+  description: >
+    Analyze the structured contract JSON produced by the structuring agent and generate
+    a risk and compliance report.
+  agent: risk_compliance_analyzer
+  expected_output: >
+    A JSON object with overall_risk_level and a detailed risks list.
+  context:
+    - structuredocument
+
+
+contract_obligations_extraction:
+  description: >
+    Extract trackable obligations and SLAs from the structured contract JSON.
+  agent: obligations_sla_extractor
+  expected_output: >
+    A JSON object with an obligations array including party, clause_id, description,
+    category, deadlines, metrics, and penalties/credits.
+  context:
+    - structuredocument
+
+
+commercial_terms_extraction:
+  description: >
+    Extract pricing model, fees, payment terms, and renewal/termination details from the contract.
+  agent: commercial_terms_extractor
+  expected_output: >
+    A JSON object describing the commercial and payment structure of the agreement.
+  context:
+    - structuredocument
+
+
+invoice_contract_comparison:
+  description: >
+    Compare invoice data against contract terms, obligations, and commercial structure to
+    identify mismatches, overbilling, or other issues.
+  agent: invoice_analyzer
+  expected_output: >
+    A JSON object with invoice metadata, compliance checks, invoice_risk_level, and
+    recommended actions.
+  context:
+    - structuredocument
+    - contract_obligations_extraction
+    - commercial_terms_extraction
+  inputs:
+    - invoice  # structured invoice JSON or text from outside
+
+
+executive_summary_and_infographic:
+  description: >
+    Produce an executive summary and an infographic/dashboard plan based on all previous analyses.
+  agent: executive_summary_infographic_planner
+  expected_output: >
+    A JSON object with an executive_summary and infographic_plan suitable for dashboards and n8n flows.
+  context:
+    - structuredocument
+    - contract_risk_analysis
+    - contract_obligations_extraction
+    - commercial_terms_extraction
+    - invoice_contract_comparison
