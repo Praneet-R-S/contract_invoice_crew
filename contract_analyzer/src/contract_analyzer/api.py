@@ -22,10 +22,15 @@ def analyze():
     analyzer = ContractAnalyzer()
     crew = analyzer.crew()
 
-    result = crew.kickoff(inputs={"document": document, "invoice": invoice})
-
-    # Return the full result (includes executive_summary and infographic_plan)
-    return jsonify({"result": result})
+    try:
+        result = crew.kickoff(inputs={"document": document, "invoice": invoice})
+        # Return the full result (includes executive_summary and infographic_plan)
+        return jsonify({"result": result}), 200
+    except Exception as e:
+        # Log the error for yourself
+        app.logger.exception("Error while running crew")
+        # Send a readable error to n8n
+        return jsonify({"error": str(e)}), 500
 
 
 if __name__ == "__main__":
