@@ -1,5 +1,5 @@
 flask
-crewai
+crewai[google-genai]
 google-generativeai
 python-dotenv
 tiktoken==0.8.0
